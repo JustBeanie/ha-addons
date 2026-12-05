@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.17.3 - 2026-12-04
+
+- Updated the site builder: `mkdocs-material` 9.7.7 to 9.8.2 and
+  `pymdown-extensions` 12.3 to 13.1.2.
+- Raised the `certifi` floor to 2026.11.20 and the `idna` floor to 3.20.
+- Republished under a new version so Supervisor offers the update. The 1.17.2
+  image tag was rebuilt with these dependencies, but an unchanged version is
+  never offered to an existing install.
+
 ## 1.17.2 - 2026-10-22
 
 - Raised the floor on two transitive Python dependencies in the image.
