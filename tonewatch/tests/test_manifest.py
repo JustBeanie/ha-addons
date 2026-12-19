@@ -47,6 +47,32 @@ class ToneWatchManifestTests(unittest.TestCase):
         self.assertNotIn("backup", self.manifest)
         self.assertNotEqual(self.manifest.get("backup"), "cold")
 
+    def test_no_elevated_privileges(self):
+        # The app needs only audio, USB and /media. Adding any of these must be a
+        # deliberate, reviewed change to this test.
+        for key in (
+            "privileged",
+            "full_access",
+            "host_network",
+            "host_pid",
+            "host_ipc",
+            "host_uts",
+            "host_dbus",
+            "hassio_api",
+            "homeassistant_api",
+            "docker_api",
+            "auth_api",
+            "devices",
+            "uart",
+            "gpio",
+            "kernel_modules",
+            "devicetree",
+            "realtime",
+        ):
+            with self.subTest(key=key):
+                self.assertFalse(self.manifest.get(key, False))
+        self.assertNotEqual(self.manifest.get("apparmor", True), False)
+
     def test_options_schema_and_translations_match_exactly(self):
         self.assertEqual(set(self.manifest["options"]), EXPECTED_OPTIONS)
         self.assertEqual(set(self.manifest["schema"]), EXPECTED_OPTIONS)
