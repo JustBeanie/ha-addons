@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0
+
+- Track ToneWatch 0.7.0 (and the 0.6.4 security fixes). New: archiving
+  recordings with a metadata sidecar to S3, WebDAV or Google Drive; Apprise
+  notification targets; per-tone-set quiet hours and a target routing matrix;
+  and optional call transcription through a Wyoming or OpenAI-compatible
+  service. Base image packages are patched for HIGH CVEs.
+
 ## 0.6.3
 
 - Track ToneWatch 0.6.3. CAD correlation searches only calls in the incident's
