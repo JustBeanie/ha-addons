@@ -1,6 +1,6 @@
 <div align="center">
 
-# Beanie's Home Assistant Apps
+# ![Beanie's Home Assistant Apps](assets/aurora.webp)
 
 **Self-hosted apps (add-ons) for Home Assistant OS and Supervised installs.**
 
