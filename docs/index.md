@@ -5,6 +5,23 @@ description: Self-hosted apps (add-ons) for Home Assistant OS and Supervised ins
 hide:
   - navigation
   - toc
+hero:
+  title: |
+    Beanie’s
+    Home Assistant
+  accent: Apps
+  text: Four self-hosted apps (add-ons) for docs, ambient light, radio pages and building automation.
+  size: [1945, 809]
+  layers: # scripts/gen_banner.py makes them
+    - images/sky.webp
+    - images/range.webp
+    - images/forest.webp
+    - images/cabin.webp
+  actions:
+    - label: Install an app
+      url: install/
+    - label: See the apps
+      url: "#apps"
 ---
 
 <section class="guide-block" id="apps" markdown>
@@ -29,7 +46,7 @@ After that, all four apps are in your app store, and their updates show up in Ho
 </div>
 <div markdown>
 
-[![Add this repository to my Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FJustBeanie%2Fha-addons){ .my-link }
+[![Add this repository to my Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FJustBeanie%2Fha-addons)
 
 Or add it by hand. In **Settings → Apps → App store**, open the **⋮** menu, choose **Repositories** and paste:
 

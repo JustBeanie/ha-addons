@@ -99,7 +99,7 @@ def shelf(apps):
         origins = ("50% 50%", *app["zoom"])
         layers = "".join(f'<img src="images/{app["page"]}-{part}.webp" width="730" height="456" loading="lazy" alt="" '
                          f'style="transform-origin:{origin}">' for part, origin in zip(("back", "mid", "front"), origins))
-        return f'<span class="window" role="img" aria-label="{html.escape(app["spot"])}">{layers}</span>'
+        return f'<span class="bn-window" role="img" aria-label="{html.escape(app["spot"])}">{layers}</span>'
 
     cards = "\n".join(
         f'<li><a href="apps/{app["page"]}/">{picture(app)}<strong>{app["name"]}'
@@ -126,7 +126,6 @@ def on_files(files, config):
 
 
 def on_page_markdown(markdown, page, config, files):
-    page.meta.setdefault("template", "page.html")  # adds what a shared link shows
     if page.file.src_uri == "index.md":
         markdown = markdown.replace("<!-- shelf -->", shelf(read()))
     return markdown
