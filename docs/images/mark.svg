@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>A cabin with a circuit tree on its gable</title>
+  <path d="M50 12 88 88H12Z" fill="#102937"/>
+  <path d="M6 88 50 8l44 80" fill="none" stroke="#fdf0dc" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M50 86V47M50 76 37 65M50 68l13-11" fill="none" stroke="#6ff0a4" stroke-width="5.5" stroke-linecap="round"/>
+  <g fill="#6ff0a4"><circle cx="50" cy="43" r="7"/><circle cx="35" cy="63" r="6"/><circle cx="65" cy="55" r="6"/></g>
+</svg>

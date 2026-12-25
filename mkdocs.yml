@@ -1,0 +1,40 @@
+site_name: Beanie's Home Assistant Apps
+site_description: Self-hosted apps (add-ons) for Home Assistant OS and Supervised installs
+site_url: https://justbeanie.github.io/ha-addons/
+repo_url: https://github.com/JustBeanie/ha-addons
+repo_name: ha-addons
+edit_uri: ""
+strict: true
+
+theme:
+  name: beanie
+  custom_dir: overrides
+  logo: images/mark.svg
+  favicon: images/mark.svg
+
+# Makes the pages of each app from its own folder and adds them to the navigation.
+hooks:
+  - scripts/docs_site.py
+
+extra_css:
+  - assets/aurora.css
+  - assets/layers.css
+
+plugins:
+  - material/search
+  - beanie:
+      yarn: lagoon
+
+exclude_docs: apps.json
+
+nav:
+  - Home: index.md
+  - Install: install.md
+  - Apps: []
+  - Troubleshooting: troubleshooting.md
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
