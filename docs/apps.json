@@ -19,6 +19,7 @@
     "folder": "tonewatch",
     "page": "tonewatch",
     "guide": "DOCS.md",
+    "docs": "https://justbeanie.github.io/tonewatch/",
     "text": "Detect two-tone radio pages, record the call that follows, and send a notification over MQTT.",
     "spot": "The radio tower on the ridge",
     "zoom": ["49% 94%", "85% 94%"]
