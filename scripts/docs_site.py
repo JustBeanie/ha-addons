@@ -56,6 +56,8 @@ def body(app, name):
 
 def guide(app):
     install = f"{MY}/supervisor_addon/?addon={PREFIX}_{app['slug']}&repository_url={quote(REPO, safe='')}"
+    # An app with a docs site of its own gets a button to it.
+    docs = f"[{app['name']} docs]({app['docs']}){{ .md-button }}\n" if "docs" in app else ""
     stage = "<div><dt>Stage</dt><dd>Experimental</dd></div>" if app["stage"] == "experimental" else ""
     return f"""---
 title: {json.dumps(app["name"])}
@@ -73,7 +75,7 @@ description: {json.dumps(app["text"])}
 </dl>
 
 [Open in Home Assistant]({html.escape(install)}){{ .md-button .md-button--primary }}
-[Source on GitHub]({REPO}/tree/main/{app["folder"]}){{ .md-button }}
+{docs}[Source on GitHub]({REPO}/tree/main/{app["folder"]}){{ .md-button }}
 
 {body(app, app["guide"])}
 """
