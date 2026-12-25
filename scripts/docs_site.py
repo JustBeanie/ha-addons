@@ -95,7 +95,7 @@ def shelf(apps):
     """The apps on the home page, each with its spot in the banner. Its layers zoom at their own speed on hover."""
     def picture(app):
         origins = ("50% 50%", *app["zoom"])
-        layers = "".join(f'<img src="images/{app["page"]}-{part}.webp" width="640" height="400" loading="lazy" alt="" '
+        layers = "".join(f'<img src="images/{app["page"]}-{part}.webp" width="730" height="456" loading="lazy" alt="" '
                          f'style="transform-origin:{origin}">' for part, origin in zip(("back", "mid", "front"), origins))
         return f'<span class="window" role="img" aria-label="{html.escape(app["spot"])}">{layers}</span>'
 

@@ -59,11 +59,13 @@ SNOW = {"ha-docs": "0 402 270 402 290 388 340 378 388 374 488 370 560 364 640 35
         "hyperion-ng": "0 400 125 400 160 385 230 372 300 352 350 340 400 306 450 290 520 283 580 285 640 300",
         "tonewatch": "0 400 265 400 330 380 400 358 450 312 500 275 545 240 590 214 620 210 640 218",
         "bacnet-mqtt-gateway": "0 284 60 272 120 268 200 258 270 254 330 262 400 288 420 300 490 330 560 295 640 250"}
+# Spare picture around each close-up, 7% a side, so its layers can drift as the page scrolls.
+SPARE_X, SPARE_Y = 45, 28
 
 
-def line(points, width):
+def line(points, width, right=0, down=0):
     numbers = [int(n) for n in points.split()]
-    return np.interp(np.arange(width), numbers[::2], numbers[1::2])
+    return np.interp(np.arange(width) - right, numbers[::2], numbers[1::2]) + down
 
 
 def blur(array, radius):
@@ -204,36 +206,49 @@ def hollow(layer, front):
 def cut(picture, points):
     """The part of the picture inside a traced outline."""
     numbers = [int(n) for n in points.split()]
+    corners = [((x + SPARE_X) * 4, (y + SPARE_Y) * 4) for x, y in zip(numbers[::2], numbers[1::2])]
     mask = Image.new("L", (picture.shape[1] * 4, picture.shape[0] * 4))
-    ImageDraw.Draw(mask).polygon([n * 4 for n in numbers], fill=255)
+    ImageDraw.Draw(mask).polygon(corners, fill=255)
     mask = mask.resize((picture.shape[1], picture.shape[0]), Image.LANCZOS)
     return np.dstack([picture, blur(np.asarray(mask).astype(float), 1)])
+
+
+def without(picture, mask):
+    """Fill what a layer in front covers with the colors around it, so no copy peeks out when the layers move."""
+    keep = 1 - (np.asarray(image(mask).filter(ImageFilter.MaxFilter(11))) > 20).astype(float)
+    # The wide blur reaches the middle of a big gap, and the narrow one keeps its edges true.
+    wide, near = (blur(picture * keep[..., None], r) / np.maximum(blur(keep, r)[..., None], 1e-3) for r in (60, 9))
+    trust = np.clip(blur(keep, 9) * 8, 0, 1)[..., None]
+    fill = wide * (1 - trust) + near * trust
+    return picture * keep[..., None] + fill * (1 - keep[..., None])
 
 
 def close_up(name, banner, clean):
     """An app's spot in the picture as three layers, back to front."""
     left, top, size = CLOSE_UPS[name]
+    scale = size / 640
+    frame = (left - SPARE_X * scale, top - SPARE_Y * scale, left + size + SPARE_X * scale, top + (400 + SPARE_Y) * scale)
 
     def crop(source):
-        return np.asarray(source.crop((left, top, left + size, top + size * 5 // 8)).resize((640, 400), Image.LANCZOS)).astype(float)
+        close = source.resize((640 + 2 * SPARE_X, 400 + 2 * SPARE_Y), Image.LANCZOS, box=frame)
+        return np.asarray(close).astype(float)
 
     picture = crop(banner)
-    skyline = np.pad(snap(blur(picture[..., 0], 1.5), line(SNOW[name], 640), 14) + 2, 25, mode="edge")
+    skyline = np.pad(snap(blur(picture[..., 0], 1.5), line(SNOW[name], picture.shape[1], SPARE_X, SPARE_Y), 14) + 2, 25, mode="edge")
     # The middle of the values around each point leaves out short jumps to a window or a crack.
     ground = below(picture, np.median(np.lib.stride_tricks.sliding_window_view(skyline, 51), -1))
     if name == "tonewatch":
         tower = add_tower(np.dstack([clean, np.zeros(clean.shape[:2])]), clean)
         return crop(image(without_tower(clean))), crop(image(tower)), ground
     if name != "bacnet-mqtt-gateway":
-        return picture, cut(picture, BOOK if name == "ha-docs" else SCREEN), ground
+        subject = cut(picture, BOOK if name == "ha-docs" else SCREEN)
+        return without(picture, subject[..., 3]), subject, ground
     # The box and its two lines are nearest, so take the lines off the wall and the rocks.
     red, green, blue = picture[..., 0], picture[..., 1], picture[..., 2]
-    mint = np.clip((green - red - 35) / 35, 0, 1) * np.clip((green - 90) / 40, 0, 1) * np.clip((green - blue - 15) / 20, 0, 1) * (np.arange(400)[:, None] > 190)
+    mint = np.clip((green - red - 35) / 35, 0, 1) * np.clip((green - 90) / 40, 0, 1) * np.clip((green - blue - 15) / 20, 0, 1) * (np.arange(len(picture))[:, None] > 190 + SPARE_Y)
     box = cut(picture, BOX)
     box[..., 3] = np.maximum(box[..., 3], mint * 255)
-    keep = 1 - (np.asarray(image(mint * 255).filter(ImageFilter.MaxFilter(11))) > 20).astype(float)
-    fill = blur(picture * keep[..., None], 9) / np.maximum(blur(keep, 9)[..., None], 1e-3)
-    bare = picture * keep[..., None] + fill * (1 - keep[..., None])
+    bare = without(picture, box[..., 3])
     ground[..., :3] = bare
     return bare, ground, box
 

@@ -5,7 +5,7 @@
     "guide": "DOCS.md",
     "text": "Turn a Git repository of Markdown into a searchable docs site in the Home Assistant sidebar.",
     "spot": "The open book under the reading lamp",
-    "zoom": ["65% 57%", "50% 100%"]
+    "zoom": ["63% 56%", "50% 94%"]
   },
   {
     "folder": "hyperion_ng",
@@ -13,7 +13,7 @@
     "guide": "README.md",
     "text": "Run a Hyperion.NG ambient lighting server, with its web interface in the sidebar.",
     "spot": "The screen with light around it",
-    "zoom": ["35% 52%", "75% 100%"]
+    "zoom": ["37% 52%", "72% 94%"]
   },
   {
     "folder": "tonewatch",
@@ -21,7 +21,7 @@
     "guide": "DOCS.md",
     "text": "Detect two-tone radio pages, record the call that follows, and send a notification over MQTT.",
     "spot": "The radio tower on the ridge",
-    "zoom": ["49% 100%", "90% 100%"]
+    "zoom": ["49% 94%", "85% 94%"]
   },
   {
     "folder": "bacnet_mqtt_gateway",
@@ -29,6 +29,6 @@
     "guide": "DOCS.md",
     "text": "Bring BACnet/IP building automation devices into Home Assistant over MQTT.",
     "spot": "The small gateway box on the wall",
-    "zoom": ["50% 100%", "69% 31%"]
+    "zoom": ["50% 94%", "67% 33%"]
   }
 ]

@@ -20,6 +20,10 @@ extra_css:
   - assets/aurora.css
   - assets/layers.css
 
+extra_javascript:
+  - path: assets/copied.js
+    type: module
+
 plugins:
   - material/search
   - beanie:
