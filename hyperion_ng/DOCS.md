@@ -2,9 +2,9 @@
 
 Hyperion.NG is installed from the official upstream release package into a
 published multi-architecture Home Assistant app image. The app supports `amd64` and
-`aarch64` Home Assistant systems and uses explicit port and device mappings so
-Hyperion's native LED and capture protocols remain reachable without host
-network access.
+`aarch64` Home Assistant systems. It uses the host network, so Home Assistant and
+other devices on your network can reach Hyperion's native services directly.
+Device mappings give it access to serial and SPI LED hardware.
 
 Use the **Hyperion.NG** item in the Home Assistant sidebar for the ingress UI.
 Configuration is stored in `/config` (Hyperion's user-data directory) and is
