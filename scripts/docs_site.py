@@ -92,10 +92,15 @@ description: {json.dumps("What changed in each version of " + app["name"])}
 
 
 def shelf(apps):
-    """The apps on the home page, each with its spot in the banner."""
+    """The apps on the home page, each with its spot in the banner. Its layers zoom at their own speed on hover."""
+    def picture(app):
+        origins = ("50% 50%", *app["zoom"])
+        layers = "".join(f'<img src="images/{app["page"]}-{part}.webp" width="640" height="400" loading="lazy" alt="" '
+                         f'style="transform-origin:{origin}">' for part, origin in zip(("back", "mid", "front"), origins))
+        return f'<span class="window" role="img" aria-label="{html.escape(app["spot"])}">{layers}</span>'
+
     cards = "\n".join(
-        f'<li><a href="apps/{app["page"]}/"><img src="images/{app["page"]}.webp" width="640" height="400" '
-        f'loading="lazy" alt="{html.escape(app["spot"])}"><strong>{app["name"]}'
+        f'<li><a href="apps/{app["page"]}/">{picture(app)}<strong>{app["name"]}'
         f'{" <em>Experimental</em>" if app["stage"] == "experimental" else ""}</strong>'
         f'<span>{html.escape(app["text"])}</span></a></li>'
         for app in apps)
