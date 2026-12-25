@@ -29,7 +29,9 @@ After that, all four apps are in your app store, and their updates show up in Ho
 </div>
 <div markdown>
 
-In **Settings → Apps → App store**, open the **⋮** menu, choose **Repositories** and paste:
+[![Add this repository to my Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FJustBeanie%2Fha-addons){ .my-link }
+
+Or add it by hand. In **Settings → Apps → App store**, open the **⋮** menu, choose **Repositories** and paste:
 
 ```text
 https://github.com/JustBeanie/ha-addons

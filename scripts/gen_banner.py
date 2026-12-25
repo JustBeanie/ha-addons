@@ -4,8 +4,9 @@
     python scripts/gen_banner.py
 
 Reads assets/aurora.webp and writes to docs/images/: the four layers of the banner,
-back to front (sky, range, forest and cabin), one close-up per app, and card.jpg,
-the picture that shows when somebody shares a link to the site.
+back to front (sky, range, forest and cabin), one close-up per app in three layers
+that zoom at different speeds, and card.jpg, the picture that shows when somebody
+shares a link to the site.
 
 A layer keeps everything below its skyline, so a layer that sinks behind the next one
 leaves nothing behind. Only the tower and the trees in front of the snow are cut out
@@ -46,13 +47,25 @@ TITLE = [(70, 125, 445, 214), (70, 216, 948, 320), (70, 320, 452, 468)]
 # Trees with snow behind them: left, right, and the row from where they are solid.
 WOODS = [(1166, 1310, 440), (1690, 1800, 396), (1800, 1945, 372)]
 # The spot in the picture that stands for each app: left, top and width of an 8:5 crop.
-CLOSE_UPS = {"tonewatch": (988, 206, 184), "hyperion-ng": (1668, 454, 160), "ha-docs": (1398, 474, 160),
+CLOSE_UPS = {"tonewatch": (988, 206, 184), "hyperion-ng": (1668, 454, 160), "ha-docs": (1376, 474, 160),
              "bacnet-mqtt-gateway": (1540, 490, 160)}
+# What stands in front in each 640 x 400 close-up. On hover a layer grows from the point that docs/apps.json
+# gives it, so it always covers its own place in the layer behind.
+BOOK = """433 118 446 118 450 135 473 165 485 190 494 206 522 240 508 294 500 303 316 303 308 292
+    342 236 368 205 393 190 406 165 428 135"""
+SCREEN = "114 98 334 143 324 311 113 301"
+BOX = "378 56 386 50 498 50 503 56 503 192 497 198 480 198 480 214 420 214 420 198 384 196 378 190"
+SNOW = {"ha-docs": "0 402 270 402 290 388 340 378 388 374 488 370 560 364 640 352",
+        "hyperion-ng": "0 400 125 400 160 385 230 372 300 352 350 340 400 306 450 290 520 283 580 285 640 300",
+        "tonewatch": "0 400 265 400 330 380 400 358 450 312 500 275 545 240 590 214 620 210 640 218",
+        "bacnet-mqtt-gateway": "0 284 60 272 120 268 200 258 270 254 330 262 400 288 420 300 490 330 560 295 640 250"}
+# Spare picture around each close-up, 7% a side, so its layers can drift as the page scrolls.
+SPARE_X, SPARE_Y = 45, 28
 
 
-def line(points, width):
+def line(points, width, right=0, down=0):
     numbers = [int(n) for n in points.split()]
-    return np.interp(np.arange(width), numbers[::2], numbers[1::2])
+    return np.interp(np.arange(width) - right, numbers[::2], numbers[1::2]) + down
 
 
 def blur(array, radius):
@@ -132,6 +145,9 @@ def without_tower(picture):
     ImageDraw.Draw(mask).polygon(TOWER, fill=255)
     soft = np.asarray(mask.filter(ImageFilter.GaussianBlur(4))).astype(float)[..., None] / 255
     beside = np.roll(picture, (24, -48), (0, 1))
+    # At the foot that reaches into the snow, so take the sky from higher up.
+    foot = np.clip((np.arange(picture.shape[0]) - 285) / 15, 0, 1)[:, None, None]
+    beside = beside * (1 - foot) + np.roll(picture, (56, -48), (0, 1)) * foot
     return picture * (1 - soft) + beside * soft
 
 
@@ -187,6 +203,56 @@ def hollow(layer, front):
     return layer
 
 
+def cut(picture, points):
+    """The part of the picture inside a traced outline."""
+    numbers = [int(n) for n in points.split()]
+    corners = [((x + SPARE_X) * 4, (y + SPARE_Y) * 4) for x, y in zip(numbers[::2], numbers[1::2])]
+    mask = Image.new("L", (picture.shape[1] * 4, picture.shape[0] * 4))
+    ImageDraw.Draw(mask).polygon(corners, fill=255)
+    mask = mask.resize((picture.shape[1], picture.shape[0]), Image.LANCZOS)
+    return np.dstack([picture, blur(np.asarray(mask).astype(float), 1)])
+
+
+def without(picture, mask):
+    """Fill what a layer in front covers with the colors around it, so no copy peeks out when the layers move."""
+    keep = 1 - (np.asarray(image(mask).filter(ImageFilter.MaxFilter(11))) > 20).astype(float)
+    # The wide blur reaches the middle of a big gap, and the narrow one keeps its edges true.
+    wide, near = (blur(picture * keep[..., None], r) / np.maximum(blur(keep, r)[..., None], 1e-3) for r in (60, 9))
+    trust = np.clip(blur(keep, 9) * 8, 0, 1)[..., None]
+    fill = wide * (1 - trust) + near * trust
+    return picture * keep[..., None] + fill * (1 - keep[..., None])
+
+
+def close_up(name, banner, clean):
+    """An app's spot in the picture as three layers, back to front."""
+    left, top, size = CLOSE_UPS[name]
+    scale = size / 640
+    frame = (left - SPARE_X * scale, top - SPARE_Y * scale, left + size + SPARE_X * scale, top + (400 + SPARE_Y) * scale)
+
+    def crop(source):
+        close = source.resize((640 + 2 * SPARE_X, 400 + 2 * SPARE_Y), Image.LANCZOS, box=frame)
+        return np.asarray(close).astype(float)
+
+    picture = crop(banner)
+    skyline = np.pad(snap(blur(picture[..., 0], 1.5), line(SNOW[name], picture.shape[1], SPARE_X, SPARE_Y), 14) + 2, 25, mode="edge")
+    # The middle of the values around each point leaves out short jumps to a window or a crack.
+    ground = below(picture, np.median(np.lib.stride_tricks.sliding_window_view(skyline, 51), -1))
+    if name == "tonewatch":
+        tower = add_tower(np.dstack([clean, np.zeros(clean.shape[:2])]), clean)
+        return crop(image(without_tower(clean))), crop(image(tower)), ground
+    if name != "bacnet-mqtt-gateway":
+        subject = cut(picture, BOOK if name == "ha-docs" else SCREEN)
+        return without(picture, subject[..., 3]), subject, ground
+    # The box and its two lines are nearest, so take the lines off the wall and the rocks.
+    red, green, blue = picture[..., 0], picture[..., 1], picture[..., 2]
+    mint = np.clip((green - red - 35) / 35, 0, 1) * np.clip((green - 90) / 40, 0, 1) * np.clip((green - blue - 15) / 20, 0, 1) * (np.arange(len(picture))[:, None] > 190 + SPARE_Y)
+    box = cut(picture, BOX)
+    box[..., 3] = np.maximum(box[..., 3], mint * 255)
+    bare = without(picture, box[..., 3])
+    ground[..., :3] = bare
+    return bare, ground, box
+
+
 def main():
     banner = Image.open(ROOT / "assets" / "aurora.webp").convert("RGB")
     picture = np.asarray(banner).astype(float)
@@ -217,9 +283,9 @@ def main():
               "cabin": below(clean, shore)}
     for name, layer in layers.items():
         image(layer).save(OUT / f"{name}.webp", quality=84, method=6)
-    for name, (left, top, size) in CLOSE_UPS.items():
-        close = banner.crop((left, top, left + size, top + size * 5 // 8)).resize((640, 400), Image.LANCZOS)
-        close.save(OUT / f"{name}.webp", quality=82, method=6)
+    for name in CLOSE_UPS:
+        for part, layer in zip(("back", "mid", "front"), close_up(name, banner, clean)):
+            image(layer).save(OUT / f"{name}-{part}.webp", quality=82, method=6)
     banner.resize((1200, 499), Image.LANCZOS).save(OUT / "card.jpg", quality=86)
 
 
