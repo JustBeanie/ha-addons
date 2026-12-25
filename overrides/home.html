@@ -1,0 +1,33 @@
+{% extends "main.html" %}
+{% block htmltitle %}<title>Beanie's Home Assistant Apps</title>{% endblock %}
+{% block extrahead %}
+  {% include "social.html" %}
+  {% for plane in ['sky', 'range', 'forest', 'cabin'] %}
+    <link rel="preload" as="image" type="image/webp" href="{{ ('images/' ~ plane ~ '.webp') | url }}">
+  {% endfor %}
+{% endblock %}
+{% block hero %}
+<section class="alpine" aria-labelledby="intro">
+  <div class="landscape" aria-hidden="true">
+    <div class="scene">
+      {% for plane in ['sky', 'range', 'forest', 'cabin'] %}
+        <img class="{{ plane }}" src="{{ ('images/' ~ plane ~ '.webp') | url }}" width="1945" height="809" alt="">
+      {% endfor %}
+    </div>
+  </div>
+  <div class="alpine-inner md-grid">
+    <div class="alpine-copy">
+      <h1 id="intro">Beanie’s<br>Home Assistant<br><span>Apps</span></h1>
+      <p>Four self-hosted apps (add-ons) for docs, ambient light, radio pages and building automation.</p>
+      <div class="bn-hero__actions">
+        <a class="md-button md-button--primary" href="{{ 'install/' | url }}">Install an app</a>
+        <a class="md-button" href="#apps">See the apps</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  <script type="module" src="{{ 'assets/layers.js' | url }}"></script>
+{% endblock %}

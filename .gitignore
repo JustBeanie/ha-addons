@@ -16,3 +16,6 @@ desktop.ini
 
 # Browser test dependencies (ha_docs/tests/browser, npm ci in CI).
 node_modules/
+
+# The docs site, built by mkdocs.
+/site/
