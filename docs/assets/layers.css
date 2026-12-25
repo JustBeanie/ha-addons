@@ -45,3 +45,8 @@
 @media (prefers-reduced-motion: reduce) {
   .scene img { transform: none !important; }
 }
+
+/* On the home page, "See the apps" scrolls down past the banner instead of jumping. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.alpine) { scroll-behavior: smooth; }
+}
