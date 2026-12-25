@@ -1,6 +1,6 @@
 # Hyperion.NG
 
-This app publishes a signed multi-architecture image containing the official Hyperion.NG release with the ingress-compatible web client. Explicit port mappings keep the native Hyperion services available to clients, while the web UI is available from the Home Assistant sidebar through ingress.
+This app publishes a signed multi-architecture image containing the official Hyperion.NG release with the ingress-compatible web client. The app uses the host network, so Home Assistant and other devices on your network can reach Hyperion's native services directly. The web UI is also available from the Home Assistant sidebar through ingress.
 
 ## UI
 
@@ -30,6 +30,8 @@ If the certificate is not due for renewal, temporarily enable `force_renew: true
 
 ### Ports
 
+The app uses the host network, so Hyperion opens these ports directly on your Home Assistant host. Home Assistant can't map them to other ports. If another service already uses one, change the port in Hyperion's own settings, but keep the HTTP port at 8090 because the sidebar UI needs it.
+
 | Port | Service | Description |
 |------|---------|-------------|
 | 8090/tcp | HTTP | Hyperion Web UI |
@@ -54,7 +56,7 @@ If the certificate is not due for renewal, temporarily enable `force_renew: true
 ## Notes
 
 - The add-on image is rebuilt by this repository when the pinned Hyperion release or app version changes
-- Version 3.0.0 uses explicit port mappings instead of the host network. Review custom Hyperion ports and discovery requirements when upgrading.
+- Versions 3.0.0 to 3.0.6 used port mappings instead of the host network. Version 3.0.7 went back to the host network so that Home Assistant can reach Hyperion's JSON API on port 19444.
 - The Home Assistant ingress proxy connects to Hyperion's HTTP listener on port 8090
 - Configuration persists in the app storage mounted at `/config`
 - Hyperion.NG will auto-start on Home Assistant startup
