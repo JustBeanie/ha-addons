@@ -48,7 +48,7 @@ RUN apk add --no-cache --virtual .dl-deps curl \
     && apk del .dl-deps
 
 COPY mkdocs.yml ghslug.py annotations.py asset_version.py /opt/ha_docs/
-COPY check_anchors.py entity_watch.py repairs_registry.py scan_status.py /opt/ha_docs/
+COPY check_anchors.py entity_watch.py live_configs.py repairs_registry.py scan_status.py /opt/ha_docs/
 # Merges with the directory the RUN above created - COPY does not clear the
 # destination - so the vendored mermaid.min.js survives. Keep this ordering:
 # the 3.5 MB download stays in a cached layer when only the overrides change.

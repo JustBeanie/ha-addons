@@ -39,6 +39,7 @@ import urllib.parse
 import urllib.request
 
 import ghslug
+import live_configs
 import repairs_registry
 import scan_status
 
@@ -67,7 +68,7 @@ def configure_logging(level: str = "info", stream=None) -> None:
     # is a sibling logger rather than a child, so it would otherwise reach the
     # add-on log through the root handler without the timestamp every other
     # line here carries.
-    for logger in (LOGGER, repairs_registry.LOGGER):
+    for logger in (LOGGER, repairs_registry.LOGGER, live_configs.LOGGER):
         logger.handlers.clear()
         logger.addHandler(handler)
         logger.setLevel(value)
@@ -368,9 +369,10 @@ class CoreApiError(RuntimeError):
 class CoreApi:
     """Minimal, injectable client for the authenticated HA core API."""
 
-    def __init__(self, base_url: str, token: str):
+    def __init__(self, base_url: str, token: str, ws_url: str | None = None):
         self.base_url = base_url.rstrip("/")
         self.token = token
+        self.ws_url = ws_url
         self.config_identifiers: dict[str, str] = {}
 
     def request(self, method: str, path: str, body=None):
@@ -449,6 +451,12 @@ class CoreApi:
             raise CoreApiError("GET", f"config/{domain}/config/{config_id}", 0,
                                "invalid config response shape")
         return config
+
+    def live_configs(self, entity_ids: list[str]) -> dict[str, dict]:
+        """Configurations as Home Assistant is running them; may be incomplete."""
+        if not self.ws_url:
+            return {}
+        return live_configs.read_live_configs(self.ws_url, self.token, entity_ids)
 
     def set_config(self, entity_id: str, config: dict) -> None:
         domain, object_id = entity_id.split(".", 1)
@@ -612,7 +620,19 @@ def check_ha(repo: pathlib.Path, api: CoreApi, github_base: str, report: bool, a
         scan_status.begin_full(len(entity_ids), heartbeat_interval)
 
     try:
+        # Optional for the same reason as prepare_entity above.
+        read_live = getattr(api, "live_configs", None)
+        live = read_live(entity_ids) if read_live is not None else {}
+
         def read_config(entity_id: str):
+            # The running configuration is only ever trusted to clear an entity.
+            # A Repair, and the instructions in it, always come from the file the
+            # reader is about to be told to edit.
+            running = live.get(entity_id)
+            if running is not None and reconcile_description(
+                entity_id, running, repo, github_base, headings, detailed_headings, index
+            )[0] == "valid":
+                return entity_id, running, None
             try:
                 return entity_id, api.get_config(entity_id), None
             except RuntimeError as exc:
@@ -807,7 +827,8 @@ def main() -> int:
                          "e.g. notify.mobile_app_phone; unset raises the Repair only")
     ap.add_argument("--ha-api", default=os.getenv("HA_API_URL", "http://supervisor/core/api"))
     ap.add_argument("--ws-api", default=os.getenv("HA_DOCS_WS_URL", "ws://supervisor/core/websocket"),
-                    help="websocket API used by --reap; the Repairs registry has no REST endpoint")
+                    help="websocket API used by --reap, which has no REST equivalent, and by --ha "
+                         "to read running configurations")
     ap.add_argument("--audit-file", type=pathlib.Path, default=pathlib.Path(os.getenv("HA_DOC_LINK_AUDIT", "/data/doc-link-repairs.jsonl")))
     ap.add_argument("repo", type=pathlib.Path)
     ap.add_argument("site_dir", type=pathlib.Path, nargs="?")
@@ -830,7 +851,7 @@ def main() -> int:
         token = os.getenv("SUPERVISOR_TOKEN")
         if not token:
             ap.error("--ha requires SUPERVISOR_TOKEN")
-        return check_ha(args.repo, CoreApi(args.ha_api, token), args.github_base, args.report, args.audit_file,
+        return check_ha(args.repo, CoreApi(args.ha_api, token, args.ws_api), args.github_base, args.report, args.audit_file,
                         args.scan_concurrency, args.progress_interval, args.heartbeat_interval, args.entity_ids)
     api = None
     if args.report:

@@ -22,7 +22,7 @@ only ever pulls.
 | `notify_service` | *(unset)* | Notification service alerted when a failed anchor check freezes the site, e.g. `notify.mobile_app_phone`. Leave empty to raise the Repairs issue without a push. |
 | `report_doc_link_repairs` | `true` | Raise a Home Assistant Repairs issue for each invalid automation/script Docs link, and for a source anchor check that is holding the site back. Requires Spook. Never changes entity descriptions. |
 | `repair_scan_on_start` | `true` | Start the report-only Docs-link Repair scan in the background when HA Docs starts. |
-| `repair_scan_concurrency` | `4` | Concurrent configuration reads during the scan. Range: 1–8; Repair actions remain serial. |
+| `repair_scan_concurrency` | `4` | Concurrent configuration-file reads during the scan. Only entities whose running configuration does not already show a valid link need one. Range: 1–8; Repair actions remain serial. |
 | `repair_progress_interval` | `25` | Entities between visible scan-progress log records. Range: 1–100. |
 | `repair_scan_heartbeat_interval` | `10` | Seconds between visible “waiting for HA config API” records when reads stall. Range: 1–300. |
 | `watch_entity_updates` | `true` | Watch automation/script entity changes and run a report-only check for only that entity. Requires Spook and `report_doc_link_repairs`. |
