@@ -33,8 +33,8 @@ presented as a drop-in replacement for MkDocs 1.x.
 
 The Python toolchain is pinned explicitly.
 
-`requirements.txt` pins MkDocs 1.6.1, Material 9.7.7, and pymdown-extensions
-11.0.1. Independently of that, mkdocs-material 9.7.7 declares
+`requirements.txt` pins MkDocs 1.6.1, Material 9.8.3, and pymdown-extensions
+14.0. Independently of that, mkdocs-material 9.8.3 declares
 `mkdocs<2,>=1.6` in its own metadata, so pip refuses MkDocs 2.0 even if the
 explicit pin were dropped.
 

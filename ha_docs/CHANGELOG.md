@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.17.4 - 2026-12-26
+
+- Updated the site builder: `mkdocs-material` 9.8.2 to 9.8.3, which carries two
+  security fixes for how it requests remote assets, and `pymdown-extensions`
+  13.1.2 to 14.0. The page content and search index of the docs site this app
+  was built for are unchanged by the update.
+- Raised the `idna` floor to 3.22.
+
 ## 1.17.3 - 2026-12-04
 
 - Updated the site builder: `mkdocs-material` 9.7.7 to 9.8.2 and
