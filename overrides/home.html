@@ -1,0 +1,3 @@
+{% extends "main.html" %}
+{# Without this, the title of the home page has the site's name twice. #}
+{% block htmltitle %}<title>{{ config.site_name }}</title>{% endblock %}

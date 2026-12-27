@@ -1,8 +1,10 @@
 <div align="center">
 
-# Beanie's Home Assistant Apps
+# ![Beanie's Home Assistant Apps](assets/aurora.webp)
 
 **Self-hosted apps (add-ons) for Home Assistant OS and Supervised installs.**
+
+[**Documentation**](https://justbeanie.github.io/ha-addons/)
 
 [![Add this repository to my Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FJustBeanie%2Fha-addons)
 
@@ -94,7 +96,7 @@ Run Hyperion.NG for ambient lighting, with its web interface available through H
 Features:
 
 - Persistent configuration included in Home Assistant backups
-- Explicit ports for the web interface and Hyperion protocols
+- Host networking, so Hyperion's native services are reachable from your network
 - Serial, SPI, and video-capture device mappings
 
 [Documentation](hyperion_ng/DOCS.md) · [Changelog](hyperion_ng/CHANGELOG.md)
