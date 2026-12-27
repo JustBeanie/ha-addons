@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.17.5 - 2026-12-27
+
+- The Docs-link Repair scan of 225 entities takes under a second instead of over
+  40, and no longer keeps Home Assistant busy while it runs. The configuration
+  API it used parses the whole of `automations.yaml` or `scripts.yaml` for every
+  single entity, one request at a time, so Home Assistant spent all of that time
+  on CPU after every docs commit and every restart. The scan now reads running
+  configurations over one websocket connection. Only a valid link is accepted from there: a
+  Repair is still raised from the file alone, and the old path still answers for
+  anything the websocket does not.
+
 ## 1.17.4 - 2026-12-26
 
 - Updated the site builder: `mkdocs-material` 9.8.2 to 9.8.3, which carries two
