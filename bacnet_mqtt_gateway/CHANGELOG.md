@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.5
+
+- Fix security advisories in bundled dependencies, including `cron-parser`,
+  `semver`, `tar`, and `ws`.
+- Update the MQTT client, web console, and other dependencies.
+- Reject polling schedules that contain only spaces.
+
 ## 2.0.4
 
 - Limit repeated requests for bundled console assets to reduce server load.
