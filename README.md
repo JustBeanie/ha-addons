@@ -89,7 +89,7 @@ Features:
 
 ### [Hyperion.NG](hyperion_ng/)
 
-![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FJustBeanie%2Fha-addons%2Fmain%2Fhyperion_ng%2Fconfig.yaml&query=%24.version&label=version&color=blue) ![aarch64](https://img.shields.io/badge/aarch64-supported-success) ![amd64](https://img.shields.io/badge/amd64-supported-success)
+![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FJustBeanie%2Fha-addons%2Fmain%2Fhyperion_ng%2Fconfig.yaml&query=%24.version&label=version&color=blue) [![Bundled Hyperion.NG version](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2FJustBeanie%2Fha-addons%2Fmain%2Fhyperion_ng%2FDockerfile&search=HYPERION_VERSION%3D%28%5B%5Cd.%5D%2B%29&replace=%241&label=Hyperion.NG&color=blue)](https://github.com/hyperion-project/hyperion.ng/releases) ![aarch64](https://img.shields.io/badge/aarch64-supported-success) ![amd64](https://img.shields.io/badge/amd64-supported-success)
 
 Run Hyperion.NG for ambient lighting, with its web interface available through Home Assistant ingress.
 
