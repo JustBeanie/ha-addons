@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.17.6 - 2026-12-29
+
+- Updated the site builder: `pymdown-extensions` 14.0 to 14.0.1, a bug-fix
+  release. The built pages and search index of the docs site this app was built
+  for are identical with either version.
+
 ## 1.17.5 - 2026-12-27
 
 - The Docs-link Repair scan of 225 entities takes under a second instead of over
